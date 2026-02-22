@@ -2,7 +2,7 @@
    Offline-first Service Worker (static hosting compatible).
    Update CACHE_NAME to force refresh.
 */
-const CACHE_NAME = "arbatel-pwa-v1.0.0";
+const CACHE_NAME = "arbatel-pwa-v1.1.0";
 const ASSETS = [
   "/",
   "/index.html",

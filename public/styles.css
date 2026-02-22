@@ -471,3 +471,15 @@ body{
   border-color: rgba(123,31,31,.35);
   background: rgba(123,31,31,.06);
 }
+
+
+/* Studium */
+#studiumFocus{margin:12px 0 16px}
+.studium-focus-card{border:1px solid rgba(0,0,0,.08); background:#fff; border-radius:12px; padding:14px}
+.studium-top{display:flex; gap:12px; align-items:flex-start; justify-content:space-between; flex-wrap:wrap}
+.muted{opacity:.75}
+.studium-steps{margin-top:10px}
+.studium-steps ol{margin:0; padding-left:18px}
+.studium-steps li{margin:6px 0}
+.badge{display:inline-block; font-size:12px; padding:2px 8px; border-radius:999px; border:1px solid rgba(0,0,0,.1)}
+.badge--seal{background:rgba(0,0,0,.05)}

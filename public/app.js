@@ -6,7 +6,7 @@
    - Study-only. No ritual / conjuration instructions.
 */
 
-const APP_VERSION = "1.0.0";
+const APP_VERSION = "1.1.0";
 const STORAGE_KEY = "arbatel_state_v1";
 
 const APHORISMS = [
@@ -304,6 +304,88 @@ function renderCodex(){
   $$("[data-seal]").forEach(btn => btn.addEventListener("click", () => sealAphorism(parseInt(btn.dataset.seal,10))));
 }
 
+
+const STUDIUM = {
+  0: { aim: "Понять «добрую магию» как мудрость и богопознание через порядок природы — без контроля, эксплуатации и показухи.", practice: "Выбери одну ситуацию сегодня, где хочется «продавить» результат. Сделай наоборот: соблюди меру и порядок, проверь пользу для других." },
+  1: { aim: "Увидеть, что «чистая жизнь» — это не морализм, а настройка инструмента: ясность, дисциплина, трезвость намерения.", practice: "Убери одну «шумную» привычку на 24 часа (скролл, сахар, спор). Отметь, что стало слышнее в голове и теле." },
+  2: { aim: "Определить своё призвание как направление служения, а не как роль/маску. Призвание = то, где твоя сила полезна.", practice: "Сформулируй одну фразу: «Я полезен, когда…». Выбери микро-действие на 10 минут и сделай его сегодня." },
+  3: { aim: "Принять, что сила растёт из порядка: причины → действия → результат. Хаос съедает энергию.", practice: "Наведи порядок в одном маленьком месте (файл, стол, список задач). Зафиксируй правило, которое удержит порядок завтра." },
+  4: { aim: "Научиться различать необходимость и любопытство к власти. Вмешательство оправдано, когда иначе нельзя.", practice: "Перед любым вмешательством задай вопрос: «Это необходимость или контроль?». Если не необходимость — сделай шаг назад." },
+  5: { aim: "Использовать «семь сфер» как карту принципов: внимание, мера, воля, труд… — чтобы описывать процессы без мистификации.", practice: "Выбери одну задачу и разложи её по 3–4 сферам: где внимание? где мера? где воля? где труд? Запиши перекосы." },
+  6: { aim: "Усвоить принцип Gradatim: знание раскрывается по мере зрелости; рост — ступенчатый.", practice: "Определи «минимальный следующий шаг» (≤10 минут) и сделай его. Не планируй лестницу целиком — только следующую ступень." },
+  7: { aim: "Понять, что богатство — следствие, а не цель; материальное допустимо как поддержка труда и служения.", practice: "Запиши, что ты поддерживаешь ресурсами (время/деньги). Убери одну трату, не ведущую к цели метода, на неделю." },
+  8: { aim: "Встроить знание в общество: ремесло, честность, польза. Путь не только в уединении.", practice: "Сделай один вклад в «civitas»: помоги, объясни, улучши процесс. Зафиксируй, что именно стало лучше для других." },
+  9: { aim: "Выстроить гармонию через согласие: власть не через принуждение, а через сонастройку.", practice: "В одном конфликте замени давление на вопрос: «Какая общая цель?». Предложи вариант, который сохраняет достоинство обеих сторон." }
+};
+
+
+function renderStudium(){
+  const focus = $("#studiumFocus");
+  const list = $("#studiumList");
+  if(!focus || !list) return;
+
+  const sealed = state.sealedAphorisms || {};
+  const total = APHORISMS.length;
+  const sealedCount = Object.keys(sealed).length;
+  const next = APHORISMS.find(a => !sealed[a.id]) || APHORISMS[0];
+
+  focus.innerHTML = `
+    <div class="studium-focus-card">
+      <div class="studium-top">
+        <div>
+          <div class="badge badge--seal">Seal: ${sealedCount}/${total}</div>
+          <div style="margin-top:8px"><strong>Следующий узел:</strong> ${esc(next.title)} — <span class="muted">${esc(next.subtitle)}</span></div>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center">
+          <button class="btn" id="studiumOpenNext" type="button">Открыть</button>
+          <button class="btn btn--ink" id="studiumSealNext" type="button">${sealed[next.id] ? "Запечатано" : "Seal"}</button>
+        </div>
+      </div>
+
+      <div class="studium-steps">
+        <ol>
+          <li>Нажми «Открыть» и прочитай узел + разбор (Studium).</li>
+          <li>Ответь на вопрос (Meditatio) и сохрани заметку.</li>
+          <li>Нажми «Seal», чтобы закрепить узел и получить Lux.</li>
+        </ol>
+      </div>
+    </div>
+  `;
+
+  $("#studiumOpenNext")?.addEventListener("click", ()=>openModal(next.id, "studium"));
+  $("#studiumSealNext")?.addEventListener("click", ()=>!sealed[next.id] && sealAphorism(next.id));
+
+  list.innerHTML = APHORISMS.map(a=>{
+    const isSealed = !!sealed[a.id];
+    const num = a.id + 1;
+    return `
+      <article class="card">
+        <div class="card__kicker">Урок ${num}/${total}</div>
+        <h3 class="card__title">${esc(a.title)}</h3>
+        <div class="card__subtitle">${esc(a.subtitle)}</div>
+        <div class="card__core">${esc(a.core)}</div>
+        <div class="card__actions">
+          <button class="btn" data-study-open="${a.id}" type="button">Aperire</button>
+          <button class="btn ${isSealed ? "btn--ghost" : "btn--ink"}" data-seal="${a.id}" type="button">${isSealed ? "Sealed" : "Seal"}</button>
+        </div>
+      </article>
+    `;
+  }).join("");
+
+  list.querySelectorAll("[data-study-open]").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      const id = Number(btn.getAttribute("data-study-open"));
+      openModal(id, "studium");
+    });
+  });
+  list.querySelectorAll("[data-seal]").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      const id = Number(btn.getAttribute("data-seal"));
+      sealAphorism(id);
+    });
+  });
+}
+
 function renderOperatio(){
   const day = todayKey();
   const entry = (state.operatio && state.operatio[day]) ? state.operatio[day] : null;
@@ -383,27 +465,37 @@ function renderVow(){
 
 // ---------------------------- Modal ----------------------------
 
-function openModal(id){
+function openModal(id, mode="codex"){
   modalIndex = id;
-  const a = APHORISMS[id];
-  const sealed = !!(state.sealedAphorisms && state.sealedAphorisms[a.id]);
-  $("#mTitle").textContent = `${a.title} — ${a.subtitle}`;
-  $("#mMeta").textContent = sealed ? "SEAL" : "—";
+  const aph = APHORISMS.find(a=>a.id===id);
+  if(!aph) return;
+  $("#modal").classList.add("is-open");
+  $("#mTitle").textContent = aph.title;
+  $("#mMeta").textContent = `Ступень: ${state.step} · Lux: ${state.lux} · Сфера: ${state.sphere}`;
 
-  const para = a.parallels.map(x => `<li>${esc(x)}</li>`).join("");
-  $("#mText").innerHTML = `
-    <p>${esc(a.core)}</p>
+  const s = STUDIUM[id];
+  const studiumBlock = (mode === "studium" && s) ? `
+    <h3>Studium</h3>
+    <p><strong>Задача:</strong> ${esc(s.aim)}</p>
+    <p><strong>Практика:</strong> ${esc(s.practice)}</p>
+  ` : "";
+
+  const text = `
+    <h2>${esc(aph.title)} — ${esc(aph.subtitle)}</h2>
+    <p>${esc(aph.core)}</p>
+    ${studiumBlock}
     <h3>Параллели</h3>
-    <ul>${para}</ul>
+    <ul>${aph.parallels.map(p=>`<li>${esc(p)}</li>`).join("")}</ul>
     <h3>Meditatio</h3>
-    <p>${esc(a.meditatio)}</p>
+    <p><em>${esc(aph.meditatio)}</em></p>
+
+    <h3>Запись (Nota)</h3>
+    <div class="note">Коротко: что меняет этот узел в твоём действии?</div>
+    <textarea id="mNote" rows="5" placeholder="Пиши здесь...">${esc(state.notes[id]||"")}</textarea>
   `;
-  $("#mNote").value = (state.notes && state.notes[id]) ? String(state.notes[id]) : "";
+  $("#mText").innerHTML = text;
 
-  const modal = $("#modal");
-  modal.classList.add("is-open");
-  modal.setAttribute("aria-hidden","false");
-
+  const sealed = !!state.sealedAphorisms[id];
   $("#mSealBtn").textContent = sealed ? "Запечатано" : "Seal";
   $("#mSealBtn").disabled = sealed;
 }
@@ -579,6 +671,7 @@ function bindTabs(){
 
       // Lazy refresh per tab
       if(name === "operatio") renderOperatio();
+      if(name === "studium") renderStudium();
       if(name === "sigilla") renderSigilla();
     });
   });
@@ -691,6 +784,7 @@ function saveAndRefresh(msg){
 function renderAll(){
   renderStatus();
   renderCodex();
+  renderStudium();
   renderOperatio();
   renderSigilla();
   renderVow();

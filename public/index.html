@@ -61,6 +61,7 @@
       <nav class="tabs" aria-label="Разделы">
         <button class="tab is-active" data-tab="codex" type="button">Codex</button>
         <button class="tab" data-tab="operatio" type="button">Operatio</button>
+        <button class="tab" data-tab="studium" type="button">Studium</button>
         <button class="tab" data-tab="sigilla" type="button">Sigilla</button>
         <button class="tab" data-tab="settings" type="button">Settings</button>
       </nav>
@@ -122,7 +123,22 @@
         </section>
 
         <!-- SIGILLA -->
-        <section id="tab-sigilla" class="tabpane" aria-label="Sigilla">
+        
+    <section id="tab-studium" class="tabpane" aria-label="Studium">
+      <div class="lead">
+        <p class="dropcap">
+          Studium — учебный режим: открывай узел, изучай смысл, отвечай на вопрос (Meditatio), фиксируй заметку (Nota) и запечатывай (Seal).
+        </p>
+        <p class="note">
+          Прогресс хранится локально в браузере. Экспорт/импорт — во вкладке Settings.
+        </p>
+      </div>
+
+      <div id="studiumFocus"></div>
+      <div id="studiumList" class="grid" aria-live="polite"></div>
+    </section>
+
+    <section id="tab-sigilla" class="tabpane" aria-label="Sigilla">
           <div class="lead">
             <p class="dropcap">
               <span class="smallcaps">Sigilla</span> — печати прогресса. Сферы открываются по мере накопления <span class="smallcaps">Lux</span>.
