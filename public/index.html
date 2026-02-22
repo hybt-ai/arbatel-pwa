@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#2c1c0e" />
+  <meta name="description" content="Codex Arbatel — PWA-гримоар для изучения афоризмов, заметок и игровой прогрессии. Без ритуальной практики: только чтение, дисциплина, рефлексия." />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" href="/icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Codex Arbatel — Ars Benefica</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <noscript>
+    <div class="noscript">
+      Требуется JavaScript. Это приложение хранит прогресс локально (localStorage) и работает офлайн через Service Worker.
+    </div>
+  </noscript>
+
+  <header class="top">
+    <div class="brand">
+      <div class="brand__sigil" aria-hidden="true">✶</div>
+      <div class="brand__text">
+        <div class="brand__title">Codex Arbatel</div>
+        <div class="brand__sub">Ars Benefica · Studium &amp; Disciplina</div>
+      </div>
+    </div>
+
+    <div class="top__actions">
+      <button id="installBtn" class="btn btn--ink" type="button" hidden>
+        Установить (PWA)
+      </button>
+      <span id="netBadge" class="badge" title="Статус сети">…</span>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="panel">
+      <div class="status">
+        <div class="status__item">
+          <div class="status__k">Ступень</div>
+          <div id="levelName" class="status__v">—</div>
+        </div>
+        <div class="status__item">
+          <div class="status__k">Lux</div>
+          <div id="points" class="status__v">0</div>
+        </div>
+        <div class="status__item">
+          <div class="status__k">Streak</div>
+          <div id="streak" class="status__v">0</div>
+        </div>
+        <div class="status__item">
+          <div class="status__k">Сфера</div>
+          <div id="sphereName" class="status__v">—</div>
+        </div>
+      </div>
+
+      <nav class="tabs" aria-label="Разделы">
+        <button class="tab is-active" data-tab="codex" type="button">Codex</button>
+        <button class="tab" data-tab="operatio" type="button">Operatio</button>
+        <button class="tab" data-tab="sigilla" type="button">Sigilla</button>
+        <button class="tab" data-tab="settings" type="button">Settings</button>
+      </nav>
+
+      <div class="content">
+        <!-- CODEX -->
+        <section id="tab-codex" class="tabpane is-active" aria-label="Codex">
+          <div class="lead">
+            <p class="dropcap">
+              Здесь — 10 ключевых смысловых узлов <span class="smallcaps">Arbatel</span> в пересказе (без цитат) с параллелями к Парацельсу и Джону Ди.
+              Механика — «запечатай» (Seal) понимание через заметку: так растёт <span class="smallcaps">Lux</span>, открываются сферы и печати.
+            </p>
+            <p class="note">
+              Важно: это учебный кодекс. Никаких инструкций по ритуалам, призывам или «вызовам» здесь нет.
+            </p>
+          </div>
+
+          <div id="codexList" class="grid" aria-live="polite"></div>
+        </section>
+
+        <!-- OPERATIO -->
+        <section id="tab-operatio" class="tabpane" aria-label="Operatio">
+          <div class="lead">
+            <p class="dropcap">
+              <span class="smallcaps">Operatio Diurna</span> — ежедневное действие: прочесть выбранный узел и оставить краткую формулу-заметку.
+              Одна печать в день поддерживает <span class="smallcaps">Streak</span>.
+            </p>
+          </div>
+
+          <div class="card">
+            <div class="card__head">
+              <div>
+                <div class="card__title">Сегодняшняя работа</div>
+                <div id="operatioMeta" class="card__meta">—</div>
+              </div>
+              <div class="pill" id="operatioState">—</div>
+            </div>
+
+            <div id="operatioBody" class="card__body">
+              <!-- filled by JS -->
+            </div>
+
+            <div class="card__actions">
+              <button id="operatioSealBtn" class="btn btn--ink" type="button">Запечатать Operatio</button>
+              <button id="operatioRerollBtn" class="btn" type="button" title="Сменить тему (не влияет на streak)">Сменить тему</button>
+            </div>
+          </div>
+
+          <div class="hr"></div>
+
+          <div class="card card--thin">
+            <div class="card__title">Короткая формула</div>
+            <div class="card__meta">Малый обет дисциплины (можно редактировать).</div>
+            <textarea id="vow" class="textarea" rows="3" spellcheck="false" placeholder="Напр.: Сегодня я читаю внимательно, действую умеренно, служу благу."></textarea>
+            <div class="card__actions">
+              <button id="saveVowBtn" class="btn" type="button">Сохранить</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- SIGILLA -->
+        <section id="tab-sigilla" class="tabpane" aria-label="Sigilla">
+          <div class="lead">
+            <p class="dropcap">
+              <span class="smallcaps">Sigilla</span> — печати прогресса. Сферы открываются по мере накопления <span class="smallcaps">Lux</span>.
+              Достижения фиксируют устойчивые вехи.
+            </p>
+          </div>
+
+          <div class="grid grid--2">
+            <div class="card">
+              <div class="card__title">Семь сфер</div>
+              <div class="card__meta">Архетипы планет как языковая карта дисциплины (символически).</div>
+              <div id="spheres" class="spheres" aria-live="polite"></div>
+            </div>
+
+            <div class="card">
+              <div class="card__title">Достижения</div>
+              <div class="card__meta">Открываются автоматически.</div>
+              <div id="achievements" class="achievements" aria-live="polite"></div>
+            </div>
+          </div>
+
+          <div class="hr"></div>
+
+          <div class="card card--thin">
+            <div class="card__title">Статистика</div>
+            <div id="stats" class="mono small">—</div>
+          </div>
+        </section>
+
+        <!-- SETTINGS -->
+        <section id="tab-settings" class="tabpane" aria-label="Settings">
+          <div class="lead">
+            <p class="dropcap">
+              Экспорт/импорт — локальный. Всё хранится в браузере. Для Cloudflare Pages никаких серверов не нужно.
+            </p>
+          </div>
+
+          <div class="grid grid--2">
+            <div class="card">
+              <div class="card__title">Экспорт прогресса</div>
+              <div class="card__meta">Скачайте JSON-файл с состоянием.</div>
+              <div class="card__actions">
+                <button id="exportBtn" class="btn btn--ink" type="button">Скачать JSON</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card__title">Импорт прогресса</div>
+              <div class="card__meta">Загрузите ранее сохранённый JSON.</div>
+              <input id="importFile" class="file" type="file" accept="application/json" />
+              <div class="card__actions">
+                <button id="importBtn" class="btn" type="button">Импортировать</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="hr"></div>
+
+          <div class="card card--thin danger">
+            <div class="card__title">Сброс</div>
+            <div class="card__meta">Удалит прогресс, заметки и streak на этом устройстве.</div>
+            <div class="card__actions">
+              <button id="resetBtn" class="btn btn--danger" type="button">Стереть всё</button>
+            </div>
+          </div>
+
+          <div class="hr"></div>
+
+          <div class="fineprint">
+            <p>
+              Версия приложения: <span id="appVersion" class="mono">—</span>.
+              Если Service Worker не обновляется, увеличьте версию в <span class="mono">sw.js</span> и перезагрузите страницу.
+            </p>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL -->
+  <div id="modal" class="modal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal__backdrop" data-close="1"></div>
+    <div class="modal__panel" role="document">
+      <div class="modal__head">
+        <div>
+          <div id="mTitle" class="modal__title">—</div>
+          <div id="mMeta" class="modal__meta">—</div>
+        </div>
+        <button class="iconbtn" data-close="1" aria-label="Закрыть" type="button">✕</button>
+      </div>
+
+      <div class="modal__body">
+        <div id="mText" class="prose"></div>
+
+        <div class="hr"></div>
+
+        <div class="card card--thin">
+          <div class="card__title">Запись (Nota)</div>
+          <div class="card__meta">Коротко: что меняет этот узел в твоём действии?</div>
+          <textarea id="mNote" class="textarea" rows="5" spellcheck="false" placeholder="Пиши здесь…"></textarea>
+        </div>
+      </div>
+
+      <div class="modal__actions">
+        <button id="mSaveBtn" class="btn" type="button">Сохранить заметку</button>
+        <button id="mSealBtn" class="btn btn--ink" type="button">Seal</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>
